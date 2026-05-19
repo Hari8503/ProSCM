@@ -1,0 +1,33 @@
+{
+  "skill_name": "salesforce-query-tool",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "fetch-case-by-id",
+      "prompt": "Fetch the Salesforce case with ID 5000h000023K7jAAE. I need to see all details including the case number, subject, severity, customer, product, description, any development requests, and related issues.",
+      "expected_output": "Returns a single case record with all nested fields populated, including Development_Requests__r if any exist. Should show case metadata (number, subject, dates), custom fields (severity, product version), and related records.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "search-critical-open-cases",
+      "prompt": "Search for all open or in-progress cases for the Made2Manage product where the severity is Critical or High, and ITAR is not restricted. Return as a table with columns: CaseNumber, Subject, Status, QS_Severity__c, Customer__c, Account_Manager__c. Limit to 10 results and order by newest first.",
+      "expected_output": "Returns a markdown table with 10 or fewer cases matching the criteria. Each row shows the requested columns in a readable format. If no cases match, should indicate that clearly.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "eval_name": "export-cases-as-csv",
+      "prompt": "Find all cases created in the last 30 days with status Open or Escalated, product Made2Manage v8.1 or v8.2, and severity Critical. Export as CSV with columns: Id, CaseNumber, Subject, Status, QS_Severity__c, Support_Product__c, Product_Version_Name__c, Customer__c, ARR. Order by LastModifiedDate desc.",
+      "expected_output": "Returns CSV format with header row and case data rows. Should handle special characters and quotes properly. If no cases match the date filter, should indicate that.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "eval_name": "fetch-customer-cases",
+      "prompt": "Get all non-closed cases for customer containing 'Aptean' in the name, where product is Made2Manage and severity is not Low. Return JSON format with full case details including related development requests. Show total count and return count.",
+      "expected_output": "Returns JSON with success=true, shows total count, returned count, and list of case records. Should include nested Development_Requests__r records if they exist. Should handle 'Aptean' as a partial match.",
+      "files": []
+    }
+  ]
+}

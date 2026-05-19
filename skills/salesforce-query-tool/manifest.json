@@ -1,0 +1,68 @@
+{
+  "skill": "salesforce-query-tool",
+  "version": "1.1.0",
+  "config_schema_version": 1,
+  "description": "Query and fetch Salesforce data using SOQL. Read-only access to cases, contacts, and related records.",
+  "auth": [
+    {
+      "name": "salesforce",
+      "type": "oauth2_client_credentials",
+      "label": "Salesforce OAuth",
+      "config_file": "salesforce.config.json",
+      "config_template": "salesforce.config.template.json",
+      "config_env_key": "prod",
+      "setup_guide": "https://help.salesforce.com/s/articleView?id=sf.connected_app_client_credentials_setup.htm",
+      "required": [
+        {
+          "key": "client_id",
+          "env_var": "SFQ_CLIENT_ID",
+          "label": "Consumer Key",
+          "description": "Salesforce Connected App Consumer Key (OAuth client ID)",
+          "example": "3MVG9vtcvGoeH2bi...",
+          "secret": false
+        },
+        {
+          "key": "client_secret",
+          "env_var": "SFQ_CLIENT_SECRET",
+          "label": "Consumer Secret",
+          "description": "Salesforce Connected App Consumer Secret (OAuth client secret)",
+          "secret": true
+        },
+        {
+          "key": "token_endpoint",
+          "env_var": "SFQ_TOKEN_ENDPOINT",
+          "label": "Token Endpoint",
+          "description": "Salesforce OAuth 2.0 token endpoint URL",
+          "example": "https://your-org.my.salesforce.com/services/oauth2/token",
+          "secret": false
+        },
+        {
+          "key": "instance_url",
+          "env_var": "SFQ_INSTANCE_URL",
+          "label": "Instance URL",
+          "description": "Base URL of your Salesforce org",
+          "example": "https://your-org.my.salesforce.com",
+          "secret": false
+        }
+      ],
+      "optional": [
+        {
+          "key": "api_version",
+          "env_var": "SFQ_API_VERSION",
+          "label": "API Version",
+          "description": "Salesforce REST API version",
+          "default": "v60.0",
+          "example": "v61.0",
+          "secret": false
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "config_schema_version": 1,
+      "date": "2026-04-28",
+      "notes": "Initial release. OAuth 2.0 client credentials flow."
+    }
+  ]
+}

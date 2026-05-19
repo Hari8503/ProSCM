@@ -1,0 +1,14 @@
+{
+  "skill": "awards-proSCM",
+  "version": "1.0.0",
+  "description": "Unified bug root-cause skill for the Aptean Awards ProSCM codebase. Reads actual VB.NET source from all 4 repositories (AwardsFramework, AwardsDataObjects, AwardsDataAccess, AwardsBusiness) to trace any bug to its exact class, method, and code path. No external APIs or Python scripts required — uses native file search tools on the local codebase.",
+  "dependencies": [],
+  "auth": [],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-05-19",
+      "notes": "Initial unified skill replacing 4 separate per-repo skills. Single entry point with automatic module routing based on symptom keywords."
+    }
+  ]
+}

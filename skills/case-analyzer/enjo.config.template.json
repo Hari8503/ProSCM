@@ -1,0 +1,18 @@
+{
+  "enjo": {
+    "_comment": "Enjo V1 — Knowledge Base query by Salesforce Case ID.",
+    "_security": "For production: Store api_token in environment variable CA_ENJO_API_TOKEN.",
+    "api_token": "YOUR_ENJO_V1_API_TOKEN",
+    "api_endpoint": "https://api.enjo.ai/v1/agentassist.knowledge.query",
+    "enabled": true
+  },
+  "enjo_v2": {
+    "_comment": "Enjo V2 — Per-product conversational bot API. Add products to 'bots' as ProductName: bot_id.",
+    "_security": "For production: Store api_token in environment variable CA_ENJO_V2_API_TOKEN.",
+    "api_token": "YOUR_ENJO_V2_API_TOKEN",
+    "enabled": true,
+    "bots": {
+      "Made2Manage": "YOUR_MADE2MANAGE_BOT_ID"
+    }
+  }
+}

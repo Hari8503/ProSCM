@@ -1,0 +1,12 @@
+{
+  "_comment": "Azure resources for video analysis. Copy to azure_storage.config.json and fill in values, OR set the matching env vars (see .env.example). Blob Storage is required by Azure Content Understanding because the API only accepts HTTP(S) URLs.",
+  "_security": "azure_storage.config.json is gitignored. Never commit real account keys. Issue keys with limited blob-write scope and rotate regularly.",
+
+  "account_name": "YOUR_STORAGE_ACCOUNT_NAME",
+  "account_key": "YOUR_STORAGE_ACCOUNT_KEY",
+  "container_name": "case-analyzer-videos",
+  "blob_endpoint": "https://YOUR_STORAGE_ACCOUNT_NAME.blob.core.windows.net/",
+
+  "contentunderstanding_endpoint": "https://YOUR-FOUNDRY.services.ai.azure.com/",
+  "contentunderstanding_key": "YOUR_AZURE_CONTENT_UNDERSTANDING_KEY"
+}

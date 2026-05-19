@@ -1,0 +1,631 @@
+{
+  "_validator": "This MANIFEST.json is ACTIVELY VALIDATED by manifest_validator.py at runtime. All scripts, templates, and capabilities must be present and match this specification.",
+  "manifest_version": "1.2",
+  "repository": "agentic-support-toolkit",
+  "description": "Comprehensive suite of Claude skills for intelligent Salesforce case analysis with Enjo AI knowledge base integration",
+  "lastUpdated": "2026-05-19",
+  "version": "1.3.0",
+  "author": "S.Vengatesh@aptean.com",
+
+  "skills": [
+    {
+      "id": "salesforce-query-tool",
+      "name": "Salesforce Query Tool",
+      "version": "1.2",
+      "status": "stable",
+      "description": "Query and fetch data from Salesforce using SOQL. Supports filtering by case ID, status, product, customer, or any Salesforce field. Returns structured data (JSON, CSV, markdown tables). Read-only operations only—no modifications to Salesforce data.",
+      "triggers": [
+        "find cases",
+        "query salesforce",
+        "search cases",
+        "get case details"
+      ],
+
+      "capabilities": [
+        {
+          "id": "fetch_case_by_id",
+          "name": "Fetch Case by ID",
+          "description": "Retrieve a single case with full details including severity, customer, product, and development requests",
+          "script": "query_cases.py",
+          "requiredParameters": {
+            "case_id": {
+              "type": "string",
+              "description": "Salesforce Case ID (18-character format)",
+              "example": "5000h000023K7jAAE",
+              "required": true
+            }
+          },
+          "optionalParameters": {
+            "format": {
+              "type": "string",
+              "enum": ["json", "csv", "markdown"],
+              "default": "json",
+              "description": "Output format for results"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "caseNumber": { "type": "string" },
+              "subject": { "type": "string" },
+              "status": { "type": "string" },
+              "severity": { "type": "string" },
+              "product": { "type": "string" },
+              "customer": { "type": "string" },
+              "createdDate": { "type": "string", "format": "date-time" },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        {
+          "id": "search_cases",
+          "name": "Search Cases",
+          "description": "Search cases by status, product, customer, severity, or any Salesforce field",
+          "script": "query_cases.py",
+          "requiredParameters": {
+            "query": {
+              "type": "string",
+              "description": "SOQL WHERE clause or natural language filter",
+              "example": "Status = 'Needs Action' AND Support_Product__c = 'Made2Manage'",
+              "required": true
+            }
+          },
+          "optionalParameters": {
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 2000,
+              "description": "Maximum number of records to return"
+            },
+            "orderBy": {
+              "type": "string",
+              "default": "LastModifiedDate DESC",
+              "description": "Sort order for results"
+            },
+            "format": {
+              "type": "string",
+              "enum": ["json", "csv", "markdown"],
+              "default": "json"
+            }
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "caseNumber": { "type": "string" },
+                "subject": { "type": "string" },
+                "status": { "type": "string" }
+              }
+            }
+          }
+        },
+        {
+          "id": "custom_soql",
+          "name": "Custom SOQL Query",
+          "description": "Execute any valid SOQL query against Salesforce",
+          "script": "query_cases.py",
+          "requiredParameters": {
+            "soql": {
+              "type": "string",
+              "description": "Full SOQL SELECT statement",
+              "example": "SELECT Id, CaseNumber, Subject FROM Case LIMIT 100",
+              "required": true
+            }
+          },
+          "optionalParameters": {
+            "format": {
+              "type": "string",
+              "enum": ["json", "csv", "markdown"],
+              "default": "json"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "records": { "type": "array" },
+              "totalSize": { "type": "integer" },
+              "done": { "type": "boolean" }
+            }
+          }
+        }
+      ],
+
+      "authentication": {
+        "type": "oauth2",
+        "flow": "client_credentials",
+        "configFile": "salesforce.config.json",
+        "requiredFields": {
+          "client_id": { "type": "string", "description": "Salesforce Connected App Consumer Key" },
+          "client_secret": { "type": "string", "description": "Salesforce Connected App Consumer Secret" },
+          "token_endpoint": { "type": "string", "description": "OAuth token endpoint URL" },
+          "instance_url": { "type": "string", "description": "Salesforce instance URL" },
+          "api_version": { "type": "string", "description": "Salesforce API version", "example": "v60.0" }
+        }
+      },
+
+      "security": {
+        "readOnly": true,
+        "itrFiltering": true,
+        "auditLogging": true,
+        "encryptedCredentials": true,
+        "notes": "All queries are read-only. ITAR-restricted cases are automatically filtered."
+      },
+
+      "performance": {
+        "averageResponseTime": "0.5-1s per query",
+        "paginationBatchSize": 200,
+        "caching": "Token cached for 1 hour"
+      }
+    },
+
+    {
+      "id": "case-analyzer",
+      "name": "Case Analyzer with Enjo AI Integration",
+      "version": "1.2",
+      "status": "production",
+      "enjoEnabled": true,
+      "description": "Perform multi-step root cause analysis of a Salesforce support case by examining case details, conversations, historical patterns, AND leveraging Enjo AI knowledge base for intelligent insights.",
+      "triggers": [
+        "analyze case",
+        "case analysis",
+        "root cause",
+        "case investigation",
+        "debug this case",
+        "why is this customer"
+      ],
+
+      "workflow": {
+        "steps": 6,
+        "totalTime": "8-25 seconds (typically 12-15s)",
+        "stepSequence": [
+          {
+            "step": 0,
+            "name": "Extract Case ID",
+            "description": "Parse case ID from user input (18-character Salesforce ID or case number)"
+          },
+          {
+            "step": 1,
+            "name": "Fetch Full Case Context",
+            "description": "Retrieve case details, comments, emails, attachments",
+            "script": "fetch_case_context.py",
+            "requiredOutput": ["case", "comments", "emails", "attachmentCount"]
+          },
+          {
+            "step": "1b",
+            "name": "Download & Analyze Attachments",
+            "description": "Extract and analyze log files, screenshots, ZIP archives",
+            "script": "fetch_attachments_enhanced.py",
+            "condition": "attachment_count > 0",
+            "optional": true
+          },
+          {
+            "step": "1c",
+            "name": "Enjo AI Knowledge Base Lookup",
+            "description": "Query Enjo KB using case subject, product, error codes (3 parallel searches)",
+            "script": "analyze_with_enjo.py",
+            "queries": [
+              "Subject-based query",
+              "Product-based query",
+              "Error code-based query"
+            ],
+            "performance": "3-9 seconds (bottleneck)"
+          },
+          {
+            "step": 2,
+            "name": "Fetch Historical Cases",
+            "description": "Retrieve up to 15 prior cases for the same customer to identify patterns",
+            "script": "fetch_history.py"
+          },
+          {
+            "step": 3,
+            "name": "Analyze & Generate Report",
+            "description": "Synthesize all data into structured root cause report with confidence scoring"
+          }
+        ]
+      },
+
+      "capabilities": [
+        {
+          "id": "root_cause_analysis",
+          "name": "Root Cause Analysis (Full Workflow)",
+          "description": "Complete 6-step root cause analysis with Enjo AI KB integration",
+          "requiredParameters": {
+            "case_id": {
+              "type": "string",
+              "description": "Salesforce Case ID or Case Number",
+              "example": "5000h000023K7jAAE",
+              "required": true
+            }
+          },
+          "optionalParameters": {
+            "includeHistory": {
+              "type": "boolean",
+              "default": true,
+              "description": "Include historical customer cases for pattern matching"
+            },
+            "maxHistoricalCases": {
+              "type": "integer",
+              "default": 15,
+              "maximum": 50,
+              "description": "Maximum number of prior cases to retrieve"
+            },
+            "enjoSearchMode": {
+              "type": "string",
+              "enum": ["subject_only", "product_only", "full_three_query"],
+              "default": "full_three_query",
+              "description": "Enjo KB search strategy"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "caseId": { "type": "string" },
+              "caseNumber": { "type": "string" },
+              "subject": { "type": "string" },
+              "customer": { "type": "string" },
+              "product": { "type": "string" },
+              "severity": { "type": "string" },
+              "rootCauseVerdict": {
+                "type": "string",
+                "enum": ["IDENTIFIED", "LIKELY", "UNCLEAR"]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Confidence level as percentage"
+              },
+              "rootCause": { "type": "string" },
+              "enjoKbMatches": { "type": "array" },
+              "historicalPatterns": { "type": "array" },
+              "recommendations": { "type": "array" },
+              "reportGeneratedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        {
+          "id": "case_context_fetch",
+          "name": "Fetch Case Context Only",
+          "description": "Retrieve case details without full analysis (Step 1 only)",
+          "script": "fetch_case_context.py",
+          "requiredParameters": {
+            "case_id": {
+              "type": "string",
+              "required": true
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "case": { "type": "object" },
+              "comments": { "type": "array" },
+              "emails": { "type": "array" },
+              "attachments": { "type": "array" },
+              "attachmentCount": { "type": "integer" }
+            }
+          }
+        },
+        {
+          "id": "enjo_kb_lookup",
+          "name": "Enjo KB Knowledge Lookup",
+          "description": "Query Enjo AI knowledge base for solution suggestions (Step 1c only)",
+          "script": "analyze_with_enjo.py",
+          "requiredParameters": {
+            "case_id": {
+              "type": "string",
+              "required": true
+            }
+          },
+          "optionalParameters": {
+            "searchMode": {
+              "type": "string",
+              "enum": ["subject", "product", "error_codes", "all"],
+              "default": "all"
+            }
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "relevantKbs": { "type": "array" },
+              "confidence": { "type": "number" },
+              "searchStrategy": { "type": "array" }
+            }
+          }
+        }
+      ],
+
+      "authentication": {
+        "backends": [
+          {
+            "name": "Salesforce OAuth",
+            "type": "oauth2",
+            "configFile": "salesforce.config.json",
+            "requiredFields": ["client_id", "client_secret", "token_endpoint", "instance_url"]
+          },
+          {
+            "name": "Enjo AI API (V1 — Search by Case ID)",
+            "type": "bearer_token",
+            "configFile": "enjo.config.json",
+            "configSection": "enjo",
+            "envVar": "CA_ENJO_API_TOKEN",
+            "endpoint": "GET /v1/agentassist.knowledge.query",
+            "requiredFields": ["api_token"]
+          },
+          {
+            "name": "Enjo AI API (V2 — Ask Product Bot)",
+            "type": "bearer_token",
+            "configFile": "enjo.config.json",
+            "configSection": "enjo_v2",
+            "envVar": "CA_ENJO_V2_API_TOKEN",
+            "endpoint": "POST /v1/bots/{bot_id}/message",
+            "requiredFields": ["api_token", "bots"],
+            "notes": "Each product has its own bot_id. Add products to enjo_v2.bots in enjo.config.json."
+          }
+        ]
+      },
+
+      "security": {
+        "itrFiltering": true,
+        "auditLogging": true,
+        "encryptedCredentials": true,
+        "recommendations": [
+          "Upgrade Enjo token encryption to Fernet (see ENJO_INTEGRATION.md)"
+        ]
+      },
+
+      "performance": {
+        "totalTime": "8-25 seconds",
+        "breakdown": {
+          "fetchCaseContext": "0.5-1s",
+          "downloadAttachments": "1-3s (if present)",
+          "enjoKbQueries": "3-9s (bottleneck)",
+          "historicalAnalysis": "1-2s",
+          "reportGeneration": "1-2s"
+        },
+        "optimizationOpportunities": [
+          "Parallelize Enjo queries (save 2-6 seconds)",
+          "Implement case context caching (30-min TTL)",
+          "Async attachment downloads"
+        ]
+      }
+    },
+    {
+      "id": "awards-proSCM",
+      "name": "Awards ProSCM — Unified Bug Root Cause",
+      "version": "1.0.0",
+      "status": "stable",
+      "description": "Analyze bugs and trace root causes across all 4 Awards ProSCM repositories. Automatically routes to the right module based on the bug symptom, reads the actual VB.NET source code, and produces a code-level root cause report with exact file, class, and method. No Python scripts or external APIs — reads local source files directly.",
+      "triggers": [
+        "awards bug",
+        "proSCM",
+        "awards root cause",
+        "trace the code",
+        "which class handles",
+        "sales order bug",
+        "purchasing bug",
+        "invoicing bug",
+        "rebate bug",
+        "stock bug",
+        "picking bug",
+        "GRN bug",
+        "customer return bug",
+        "awards code"
+      ],
+      "capabilities": [
+        {
+          "id": "bug_root_cause",
+          "name": "Bug Root Cause Analysis",
+          "description": "Given a bug description or case-analyzer output, routes to the right Awards module, reads the VB.NET source, traces the code path, and returns the exact class/method/line responsible with a fix recommendation"
+        }
+      ],
+      "authentication": {},
+      "performance": {
+        "type": "code-reference",
+        "notes": "No Python scripts — uses native file read/grep/glob tools on repos at /workspace/AwardsFramework, /workspace/AwardsDataObjects, /workspace/AwardsDataAccess, /workspace/AwardsBusiness"
+      }
+    }
+  ],
+
+  "backends": {
+    "salesforce": {
+      "provider": "salesforce_oauth2",
+      "baseUrl": "https://{instance}.my.salesforce.com",
+      "apiVersion": "v60.0",
+      "requiredFields": {
+        "instance_url": { "type": "string", "description": "Salesforce org instance URL" },
+        "client_id": { "type": "string", "description": "OAuth Client ID" },
+        "client_secret": { "type": "string", "description": "OAuth Client Secret" },
+        "token_endpoint": { "type": "string", "description": "OAuth token endpoint" }
+      },
+      "capabilities": ["query", "fetch_records", "pagination"],
+      "limits": {
+        "maxRecordsPerQuery": 2000,
+        "batchSize": 200,
+        "tokenCacheTTL": "1 hour"
+      }
+    },
+    "enjo": {
+      "provider": "enjo_ai_kb",
+      "baseUrl": "https://api.enjo.ai",
+      "requiredFields": {
+        "api_token": { "type": "string", "description": "Enjo API authentication token" }
+      },
+      "capabilities": ["knowledge_base_search", "multi_query_search"],
+      "searchDimensions": [
+        "subject_based",
+        "product_based",
+        "error_code_based"
+      ],
+      "limits": {
+        "maxResultsPerQuery": 10,
+        "parallelQueries": 3,
+        "avgResponseTime": "1-3 seconds per query"
+      }
+    }
+  },
+
+  "dependencies": {
+    "python": "3.8+",
+    "packages": [
+      "requests",
+      "cryptography",
+      "urllib3"
+    ]
+  },
+
+  "configuration": {
+    "requiredFiles": [
+      {
+        "filename": "salesforce.config.json",
+        "location": ".claude/skills/salesforce-query-tool/",
+        "purpose": "Salesforce OAuth credentials",
+        "template": "salesforce.config.template.json"
+      },
+      {
+        "filename": "enjo.config.json",
+        "location": ".claude/skills/case-analyzer/",
+        "purpose": "Enjo AI API token",
+        "template": "enjo.config.template.json"
+      }
+    ]
+  },
+
+  "documentation": {
+    "userGuides": [
+      {
+        "title": "Quick Start Guide",
+        "path": "docs/QUICK_START.md",
+        "readTime": "10 min",
+        "audience": "End users"
+      },
+      {
+        "title": "Case Analysis Workflow",
+        "path": "skills/case-analyzer/SKILL.md",
+        "readTime": "15 min",
+        "audience": "Analysts"
+      },
+      {
+        "title": "Enjo AI Integration Guide",
+        "path": "skills/case-analyzer/ENJO_INTEGRATION.md",
+        "readTime": "10 min",
+        "audience": "Implementers"
+      },
+      {
+        "title": "Salesforce Queries Reference",
+        "path": "skills/salesforce-query-tool/SKILL.md",
+        "readTime": "10 min",
+        "audience": "Developers"
+      }
+    ],
+    "developerGuides": [
+      {
+        "title": "System Analysis",
+        "path": "docs/SKILLS_ANALYSIS.md",
+        "readTime": "30 min"
+      },
+      {
+        "title": "Architecture Guide",
+        "path": "docs/ARCHITECTURE.md",
+        "readTime": "25 min"
+      },
+      {
+        "title": "Development Guide",
+        "path": "DEVELOPMENT.md",
+        "readTime": "20 min"
+      }
+    ]
+  },
+
+  "knownIssues": [
+    {
+      "severity": "critical",
+      "title": "Enjo Token Encryption",
+      "description": "Token stored in Base64 instead of Fernet. Upgrade recommended.",
+      "effort": "1-2 hours",
+      "reference": "ENJO_INTEGRATION.md#security"
+    },
+    {
+      "severity": "high",
+      "title": "No Unit Tests",
+      "description": "Python scripts lack unit test coverage"
+    },
+    {
+      "severity": "high",
+      "title": "No Retry Logic",
+      "description": "API failures not handled with exponential backoff"
+    },
+    {
+      "severity": "high",
+      "title": "No Case Context Caching",
+      "description": "Repeated case queries hit API instead of cache"
+    },
+    {
+      "severity": "medium",
+      "title": "Incomplete Logging",
+      "description": "Audit trails incomplete, hard to debug issues"
+    },
+    {
+      "severity": "low",
+      "title": "No Parallel Enjo Queries",
+      "description": "Enjo searches run sequentially, could save 2-6 seconds"
+    }
+  ],
+
+  "roadmap": [
+    {
+      "priority": "critical",
+      "action": "Upgrade Enjo token encryption to Fernet",
+      "status": "planned",
+      "estimatedEffort": "1-2 hours"
+    },
+    {
+      "priority": "high",
+      "action": "Add unit tests for all Python scripts",
+      "status": "planned"
+    },
+    {
+      "priority": "high",
+      "action": "Implement retry logic with exponential backoff",
+      "status": "planned"
+    },
+    {
+      "priority": "high",
+      "action": "Add case context caching (30-min TTL)",
+      "status": "planned"
+    },
+    {
+      "priority": "medium",
+      "action": "Parallelize Enjo queries",
+      "status": "planned",
+      "timeSavings": "2-6 seconds"
+    },
+    {
+      "priority": "medium",
+      "action": "Enhanced logging & audit trails",
+      "status": "planned"
+    },
+    {
+      "priority": "low",
+      "action": "Performance monitoring dashboard",
+      "status": "planned"
+    }
+  ],
+
+  "metrics": {
+    "skillCount": 3,
+    "pythonScripts": 10,
+    "documentationFiles": 8,
+    "linesOfCode": "~2,000",
+    "testCoverage": "0% (planned)",
+    "averageAnalysisTime": "12-15 seconds"
+  },
+
+  "support": {
+    "contact": "S.Vengatesh@aptean.com",
+    "issueTracking": "GitHub Issues",
+    "documentation": "See docs/INDEX.md for navigation"
+  }
+}

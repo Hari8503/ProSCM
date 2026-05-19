@@ -1,0 +1,172 @@
+{
+  "skill": "case-analyzer",
+  "version": "1.3.0",
+  "config_schema_version": 3,
+  "description": "Multi-step root cause analysis of Salesforce support cases using conversation history, attachments, and Enjo AI knowledge base.",
+  "dependencies": ["salesforce-query-tool"],
+  "auth": [
+    {
+      "name": "enjo",
+      "type": "bearer_token",
+      "label": "Enjo AI Knowledge Base (V1 — Search by Case ID)",
+      "config_file": "enjo.config.json",
+      "config_template": "enjo.config.template.json",
+      "setup_guide": "https://dashboard.enjo.ai/api-keys",
+      "required": [],
+      "optional": [
+        {
+          "key": "api_token",
+          "env_var": "CA_ENJO_API_TOKEN",
+          "label": "API Token",
+          "description": "Enjo V1 bearer token for knowledge base queries",
+          "secret": true
+        },
+        {
+          "key": "api_endpoint",
+          "env_var": "CA_ENJO_API_ENDPOINT",
+          "label": "API Endpoint",
+          "description": "Enjo AI knowledge query endpoint URL",
+          "default": "https://api.enjo.ai/v1/agentassist.knowledge.query",
+          "secret": false
+        },
+        {
+          "key": "enabled",
+          "env_var": "CA_ENJO_ENABLED",
+          "label": "Enabled",
+          "description": "Enable or disable Enjo V1 KB integration",
+          "default": true,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "name": "enjo_v2",
+      "type": "bearer_token",
+      "label": "Enjo AI Bot API (V2 — Ask by Details)",
+      "config_file": "enjo.config.json",
+      "config_env_key": "enjo_v2",
+      "config_template": "enjo.config.template.json",
+      "setup_guide": "https://dashboard.enjo.ai/api-keys",
+      "required": [],
+      "optional": [
+        {
+          "key": "api_token",
+          "env_var": "CA_ENJO_V2_API_TOKEN",
+          "label": "API Token",
+          "description": "Enjo V2 bearer token for per-product bot queries",
+          "secret": true
+        },
+        {
+          "key": "bots",
+          "env_var": "CA_ENJO_V2_BOTS",
+          "label": "Bot ID Map",
+          "description": "JSON object mapping product names to Enjo bot IDs, e.g. {\"Made2Manage\": \"<bot_id>\"}",
+          "secret": false
+        },
+        {
+          "key": "enabled",
+          "env_var": "CA_ENJO_V2_ENABLED",
+          "label": "Enabled",
+          "description": "Enable or disable Enjo V2 bot integration",
+          "default": true,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "name": "azure",
+      "type": "api_key",
+      "label": "Azure Content Understanding",
+      "config_file": "azure_storage.config.json",
+      "config_template": "azure_storage.config.template.json",
+      "setup_guide": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/",
+      "required": [],
+      "optional": [
+        {
+          "key": "contentunderstanding_endpoint",
+          "env_var": "CA_AZURE_ENDPOINT",
+          "label": "Endpoint URL",
+          "description": "Azure Content Understanding service endpoint",
+          "example": "https://your-resource.services.ai.azure.com",
+          "secret": false
+        },
+        {
+          "key": "contentunderstanding_key",
+          "env_var": "CA_AZURE_KEY",
+          "label": "API Key",
+          "description": "Azure Content Understanding subscription key",
+          "secret": true
+        },
+        {
+          "key": "enabled",
+          "env_var": "CA_AZURE_ENABLED",
+          "label": "Enabled",
+          "description": "Enable or disable Azure Content Understanding for attachment analysis",
+          "default": true,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "name": "blob_storage",
+      "type": "api_key",
+      "label": "Azure Blob Storage (required for video transcript analysis)",
+      "config_file": "azure_storage.config.json",
+      "config_template": "azure_storage.config.template.json",
+      "setup_guide": "https://learn.microsoft.com/en-us/azure/storage/blobs/",
+      "required": [],
+      "optional": [
+        {
+          "key": "account_name",
+          "env_var": "BLOB_ACCOUNT_NAME",
+          "label": "Storage Account Name",
+          "description": "Azure Storage account name",
+          "secret": false
+        },
+        {
+          "key": "account_key",
+          "env_var": "BLOB_ACCOUNT_KEY",
+          "label": "Storage Account Key",
+          "description": "Azure Storage account access key",
+          "secret": true
+        },
+        {
+          "key": "container_name",
+          "env_var": "BLOB_CONTAINER_NAME",
+          "label": "Container Name",
+          "description": "Blob container for temporary video uploads during analysis",
+          "secret": false
+        },
+        {
+          "key": "endpoint",
+          "env_var": "BLOB_ENDPOINT",
+          "label": "Custom Endpoint",
+          "description": "Override the default blob.core.windows.net endpoint",
+          "secret": false
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "config_schema_version": 1,
+      "date": "2026-04-28",
+      "notes": "Initial release. Enjo bearer token + Azure Content Understanding."
+    },
+    {
+      "config_schema_version": 1,
+      "date": "2026-04-29",
+      "notes": "Added explicit enabled toggles for each auth section."
+    },
+    {
+      "config_schema_version": 2,
+      "date": "2026-04-29",
+      "notes": "Added Enjo V2 bot API support. New enjo_v2 section required in enjo.config.json with api_token and bots map (product name -> bot_id). See enjo.config.template.json."
+    },
+    {
+      "config_schema_version": 3,
+      "date": "2026-05-14",
+      "notes": "Added blob_storage auth section. Video transcript analysis now reads BLOB_ACCOUNT_NAME, BLOB_ACCOUNT_KEY, BLOB_CONTAINER_NAME, BLOB_ENDPOINT env vars (set globally in CasePilot). Removed dead scripts; fixed credential naming in analyze_video_local.py (now AZURE_OPENAI_ENDPOINT/KEY) and analyze_video_azure_cu.py (now reads BLOB_* env vars directly)."
+    }
+  ]
+}
